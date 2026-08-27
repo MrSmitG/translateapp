@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>translateapp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div class="logo">🌐</div>
+        <h1>translateapp</h1>
+        <p class="subtitle">Fast, simple text translation</p>
+      </header>
+
+      <section class="card">
+        <div class="lang-bar">
+          <label class="lang-field">
+            <span>From</span>
+            <select id="source"></select>
+          </label>
+          <button id="swap" class="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+          <label class="lang-field">
+            <span>To</span>
+            <select id="target"></select>
+          </label>
+        </div>
+
+        <div class="panes">
+          <div class="pane">
+            <textarea
+              id="input"
+              placeholder="Type text to translate…"
+              maxlength="5000"
+            ></textarea>
+            <div class="pane-footer">
+              <span id="charcount">0 / 5000</span>
+            </div>
+          </div>
+          <div class="pane">
+            <div id="output" class="output" aria-live="polite"></div>
+            <div class="pane-footer">
+              <span id="provider" class="provider"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="translate" class="primary">Translate</button>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+      </section>
+
+      <footer class="foot">
+        Powered by MyMemory · offline fallback for common phrases
+      </footer>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
