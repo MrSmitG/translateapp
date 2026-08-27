@@ -1,19 +1,19 @@
 package com.smitg.translateapp.core;
 
 /**
- * Policy for WindowManager overlay flags and attach rules.
+ * Policy for WindowManager overlay flags and attach order.
  *
- * The "app keeps stopping" dialog for overlay translators is usually one of:
+ * Phone "app keeps stopping" crashes for overlay translators:
  * <ul>
- *   <li>{@code IllegalArgumentException} on Android 15+ when
+ *   <li>{@code ForegroundServiceStartNotAllowedException} on Android 15+ when
+ *       {@code startForeground()} runs before a visible {@code TYPE_APPLICATION_OVERLAY}
+ *       window exists (SYSTEM_ALERT_WINDOW exemption was narrowed)</li>
+ *   <li>{@code IllegalArgumentException} on Android 15+/OEM builds when
  *       {@code FLAG_LAYOUT_NO_LIMITS} or {@code FLAG_LAYOUT_IN_SCREEN} is used
  *       with {@code TYPE_APPLICATION_OVERLAY}</li>
  *   <li>{@code WindowManager.BadTokenException} when the overlay is attached
- *       without {@code SYSTEM_ALERT_WINDOW} ({@code Settings.canDrawOverlays()})</li>
- *   <li>{@code ForegroundServiceDidNotStartInTimeException} when
- *       {@code startForeground()} is delayed after {@code startForegroundService()}</li>
- *   <li>{@code MissingForegroundServiceTypeException} on Android 14+ when the
- *       overlay service is missing {@code foregroundServiceType="specialUse"}</li>
+ *       without {@code Settings.canDrawOverlays()}</li>
+ *   <li>{@code InflateException} when a Material layout is inflated from a Service</li>
  * </ul>
  */
 public final class OverlayWindowPolicy {
@@ -27,41 +27,42 @@ public final class OverlayWindowPolicy {
     private OverlayWindowPolicy() {}
 
     /**
-     * {@code WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS} (0x00000200)
-     * is rejected for {@code TYPE_APPLICATION_OVERLAY} starting at API 35.
+     * {@code FLAG_LAYOUT_NO_LIMITS} is rejected for overlay windows on API 35+.
+     * Some OEM Android 14 builds backport the ban, so {@link #overlayFlags(int)}
+     * never sets this bit.
      */
     public static boolean allowsLayoutNoLimits(int apiLevel) {
         return apiLevel < API_VANILLA_ICE_CREAM;
     }
 
-    /**
-     * {@code WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN} (0x00000100)
-     * is rejected for {@code TYPE_APPLICATION_OVERLAY} starting at API 35.
-     */
+    /** {@code FLAG_LAYOUT_IN_SCREEN} is rejected for overlay windows on API 35+. */
     public static boolean allowsLayoutInScreen(int apiLevel) {
         return apiLevel < API_VANILLA_ICE_CREAM;
     }
 
     /**
-     * Safe overlay flags for a floating bubble. Always includes
-     * {@code FLAG_NOT_FOCUSABLE} (0x00000008) and {@code FLAG_NOT_TOUCH_MODAL}
-     * (0x00000020). Layout-extend flags are omitted on API 35+ so {@code addView}
-     * does not throw {@code IllegalArgumentException}.
+     * Safe collapsed-bubble flags: {@code FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL}.
+     * Layout-extend flags are never included — OEM Android 15/16 kills the process
+     * with {@code IllegalArgumentException} on {@code addView}.
      */
     public static int overlayFlags(int apiLevel) {
         final int FLAG_NOT_FOCUSABLE = 0x00000008;
         final int FLAG_NOT_TOUCH_MODAL = 0x00000020;
-        final int FLAG_LAYOUT_IN_SCREEN = 0x00000100;
-        final int FLAG_LAYOUT_NO_LIMITS = 0x00000200;
+        return FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL;
+    }
 
-        int flags = FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL;
-        if (allowsLayoutInScreen(apiLevel)) {
-            flags |= FLAG_LAYOUT_IN_SCREEN;
-        }
-        if (allowsLayoutNoLimits(apiLevel)) {
-            flags |= FLAG_LAYOUT_NO_LIMITS;
-        }
-        return flags;
+    /** Expanded panel needs IME focus; still not modal. */
+    public static int overlayFlagsFocusable(int apiLevel) {
+        final int FLAG_NOT_TOUCH_MODAL = 0x00000020;
+        return FLAG_NOT_TOUCH_MODAL;
+    }
+
+    /**
+     * Android 15+ apps that hold {@code SYSTEM_ALERT_WINDOW} must show a visible
+     * overlay window before promoting a service to the foreground.
+     */
+    public static boolean mustShowOverlayBeforeForeground(int apiLevel) {
+        return apiLevel >= API_VANILLA_ICE_CREAM;
     }
 
     /** Never attach an overlay window without the draw-over-apps permission. */

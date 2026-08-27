@@ -168,7 +168,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/last_crash_title"
+                    android:text="Last overlay error"
                     android:textColor="@color/error"
                     android:textStyle="bold" />
 

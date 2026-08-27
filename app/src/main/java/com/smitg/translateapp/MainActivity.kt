@@ -25,12 +25,23 @@ class MainActivity : AppCompatActivity() {
 
     private val notificationPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { refreshStatus() }
+    ) { if (::binding.isInitialized) refreshStatus() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        try {
+            binding = ActivityMainBinding.inflate(layoutInflater)
+            setContentView(binding.root)
+        } catch (t: Throwable) {
+            CrashReporter.record(this, t)
+            val fallback = android.widget.TextView(this).apply {
+                text = "UI failed to load. Reinstall the APK.\n\n${android.util.Log.getStackTraceString(t)}"
+                setPadding(48, 48, 48, 48)
+                setTextIsSelectable(true)
+            }
+            setContentView(fallback)
+            return
+        }
         prefs = AppPrefs(this)
 
         setupLanguages()
@@ -48,7 +59,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (!::binding.isInitialized) return
         refreshStatus()
+        showCrashIfPresent()
     }
 
     private fun setupLanguages() {
@@ -90,7 +103,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             "Screen text: off (overlay still works; paste text to translate)"
         }
-        binding.toggleOverlayButton.text = if (overlayRunning()) {
+        binding.toggleOverlayButton.text = if (OverlayService.running) {
             getString(R.string.stop_overlay)
         } else {
             getString(R.string.start_overlay)
@@ -98,7 +111,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleOverlay() {
-        if (overlayRunning()) {
+        if (OverlayService.running) {
             OverlayAttachGuard.stop(this)
             binding.toggleOverlayButton.postDelayed({ refreshStatus() }, 300)
             return
@@ -112,14 +125,8 @@ class MainActivity : AppCompatActivity() {
         if (!started) {
             Toast.makeText(this, "Could not start overlay — permission missing.", Toast.LENGTH_LONG).show()
         }
-        binding.toggleOverlayButton.postDelayed({ refreshStatus() }, 300)
-    }
-
-    private fun overlayRunning(): Boolean {
-        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
-        @Suppress("DEPRECATION")
-        return manager.getRunningServices(Int.MAX_VALUE)
-            .any { it.service.className == OverlayService::class.java.name }
+        binding.toggleOverlayButton.postDelayed({ refreshStatus() }, 400)
+        showCrashIfPresent()
     }
 
     private fun openOverlaySettings() {

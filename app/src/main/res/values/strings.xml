@@ -12,5 +12,5 @@
     <string name="grant_accessibility">Enable screen-text access</string>
     <string name="last_crash_title">Last crash</string>
     <string name="last_crash_clear">Clear</string>
-    <string name="hero_subtitle">Floating overlay translator. Grant overlay permission before starting — that is the usual “app keeps stopping” cause.</string>
+    <string name="hero_subtitle">Grant Display over other apps, then Start overlay. The bubble is shown before the background service so Android 15+ phones do not crash.</string>
 </resources>

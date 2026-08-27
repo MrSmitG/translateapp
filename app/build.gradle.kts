@@ -11,8 +11,8 @@ android {
         applicationId = "com.smitg.translateapp"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -38,6 +38,12 @@ android {
     buildFeatures {
         viewBinding = true
     }
+}
+
+configurations.configureEach {
+    // Use the platform org.json at runtime. Bundling org.json:json next to
+    // Android's copy has crashed some phones with Duplicate class / VerifyError.
+    exclude(group = "org.json", module = "json")
 }
 
 dependencies {
