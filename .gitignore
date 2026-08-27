@@ -1,0 +1,17 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build/
+/captures/
+/app/build/
+/core/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+.cxx/
+.kotlin/
+*.log
+last_crash.txt
