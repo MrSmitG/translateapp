@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="seed">#1B6BFF</color>
+    <color name="on_seed">#FFFFFF</color>
+    <color name="surface">#F4F7FB</color>
+    <color name="on_surface">#101828</color>
+    <color name="error">#B3261E</color>
+    <color name="crash_bg">#FCE8E6</color>
+    <color name="bubble">#1B6BFF</color>
+    <color name="panel_bg">#F7FAFF</color>
+</resources>

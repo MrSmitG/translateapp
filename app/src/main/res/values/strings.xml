@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScreenTranslateOverlay</string>
+    <string name="a11y_description">Reads on-screen text so ScreenTranslateOverlay can translate it. No data is stored.</string>
+    <string name="overlay_notification_title">Translation overlay is running</string>
+    <string name="overlay_notification_text">Tap the bubble to translate on-screen text.</string>
+    <string name="overlay_notification_channel">Overlay</string>
+    <string name="stop_overlay">Stop overlay</string>
+    <string name="start_overlay">Start overlay</string>
+    <string name="grant_overlay">Allow display over other apps</string>
+    <string name="grant_notifications">Allow notifications</string>
+    <string name="grant_accessibility">Enable screen-text access</string>
+    <string name="last_crash_title">Last crash</string>
+    <string name="last_crash_clear">Clear</string>
+    <string name="hero_subtitle">Floating overlay translator. Grant overlay permission before starting — that is the usual “app keeps stopping” cause.</string>
+</resources>
